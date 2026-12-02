@@ -4,6 +4,10 @@
 
 Umbrella chart for StatGPT solution
 
+## PostgreSQL
+
+**Warning:** The bundled database (`pgvector`) will be removed in a future release. Please migrate to a managed PostgreSQL service or CloudNativePG instead, see [docs/postgresql.md](docs/postgresql.md).
+
 ## Prerequisites
 
 - Helm 3.8.0+
