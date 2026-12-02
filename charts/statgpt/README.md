@@ -1,8 +1,13 @@
 # statgpt
 
-![Version: 1.19.0](https://img.shields.io/badge/Version-1.19.0-informational?style=flat-square) ![AppVersion: 1.0.0](https://img.shields.io/badge/AppVersion-1.0.0-informational?style=flat-square)
+
+![Version: 1.19.0](https://img.shields.io/badge/Version-1.19.0-informational?style=flat-square) ![AppVersion: 1.0.0](https://img.shields.io/badge/AppVersion-1.0.0-informational?style=flat-square) 
 
 Umbrella chart for StatGPT solution
+
+## PostgreSQL
+
+**Warning:** The bundled database (`pgvector`) will be removed in a future release. Please migrate to a managed PostgreSQL service or CloudNativePG instead, see [docs/postgresql.md](docs/postgresql.md).
 
 ## Prerequisites
 
@@ -155,6 +160,9 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | admin-backend.ingress.path | string | `"/admin/api"` | Path for the Ingress resource |
 | admin-backend.initContainers[0].env[0].name | string | `"ADMIN_MODE"` |  |
 | admin-backend.initContainers[0].env[0].value | string | `"INIT"` |  |
+| admin-backend.initContainers[0].env[10].name | string | `"PGVECTOR_PASSWORD"` |  |
+| admin-backend.initContainers[0].env[10].valueFrom.secretKeyRef.key | string | `"PGVECTOR_PASSWORD"` |  |
+| admin-backend.initContainers[0].env[10].valueFrom.secretKeyRef.name | string | `"{{ template \"dialExtension.names.fullname\" . }}"` |  |
 | admin-backend.initContainers[0].env[1].name | string | `"PGVECTOR_HOST"` |  |
 | admin-backend.initContainers[0].env[1].value | string | `"{{ .Values.env.PGVECTOR_HOST}}"` |  |
 | admin-backend.initContainers[0].env[2].name | string | `"PGVECTOR_PORT"` |  |
@@ -167,12 +175,15 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | admin-backend.initContainers[0].env[5].value | string | `"{{ .Values.env.PGVECTOR_MSI_SCOPE }}"` |  |
 | admin-backend.initContainers[0].env[6].name | string | `"PGVECTOR_MSI_TOKEN_REFRESH_TIMEOUT"` |  |
 | admin-backend.initContainers[0].env[6].value | string | `"{{ .Values.env.PGVECTOR_MSI_TOKEN_REFRESH_TIMEOUT }}"` |  |
-| admin-backend.initContainers[0].env[7].name | string | `"PGVECTOR_USER"` |  |
-| admin-backend.initContainers[0].env[7].valueFrom.secretKeyRef.key | string | `"PGVECTOR_USER"` |  |
-| admin-backend.initContainers[0].env[7].valueFrom.secretKeyRef.name | string | `"{{ template \"dialExtension.names.fullname\" . }}"` |  |
-| admin-backend.initContainers[0].env[8].name | string | `"PGVECTOR_PASSWORD"` |  |
-| admin-backend.initContainers[0].env[8].valueFrom.secretKeyRef.key | string | `"PGVECTOR_PASSWORD"` |  |
+| admin-backend.initContainers[0].env[7].name | string | `"DIAL_URL"` |  |
+| admin-backend.initContainers[0].env[7].value | string | `"{{ .Values.env.DIAL_URL }}"` |  |
+| admin-backend.initContainers[0].env[8].name | string | `"DIAL_API_KEY"` |  |
+| admin-backend.initContainers[0].env[8].valueFrom.secretKeyRef.key | string | `"DIAL_API_KEY"` |  |
 | admin-backend.initContainers[0].env[8].valueFrom.secretKeyRef.name | string | `"{{ template \"dialExtension.names.fullname\" . }}"` |  |
+| admin-backend.initContainers[0].env[8].valueFrom.secretKeyRef.optional | bool | `true` |  |
+| admin-backend.initContainers[0].env[9].name | string | `"PGVECTOR_USER"` |  |
+| admin-backend.initContainers[0].env[9].valueFrom.secretKeyRef.key | string | `"PGVECTOR_USER"` |  |
+| admin-backend.initContainers[0].env[9].valueFrom.secretKeyRef.name | string | `"{{ template \"dialExtension.names.fullname\" . }}"` |  |
 | admin-backend.initContainers[0].image | string | `"{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"` |  |
 | admin-backend.initContainers[0].imagePullPolicy | string | `"{{ .Values.image.pullPolicy }}"` |  |
 | admin-backend.initContainers[0].name | string | `"alembic"` |  |
