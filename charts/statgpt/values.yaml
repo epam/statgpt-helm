@@ -235,27 +235,30 @@ admin-backend:
           value: "{{ .Values.env.PGVECTOR_MSI_SCOPE }}"
         - name: "PGVECTOR_MSI_TOKEN_REFRESH_TIMEOUT"
           value: "{{ .Values.env.PGVECTOR_MSI_TOKEN_REFRESH_TIMEOUT }}"
-        # DIAL_URL and DIAL_API_KEY let the init container clean up expired discovery export files;
+        # DIAL_URL and DIAL_API_KEY (below) let the init container clean up expired discovery export files;
         # without them the cleanup is skipped and an error is logged
         - name: "DIAL_URL"
           value: "{{ .Values.env.DIAL_URL }}"
-        - name: "DIAL_API_KEY"
-          valueFrom:
-            secretKeyRef:
-              name: '{{ template "dialExtension.names.fullname" . }}'  # admin-backend Secret (dial-extension chart)
-              key: DIAL_API_KEY
-              optional: true
         # Configuration via Kubernetes secrets is required
         - name: "PGVECTOR_USER"
           valueFrom:
             secretKeyRef:
               name: '{{ template "dialExtension.names.fullname" . }}'  # admin-backend Secret (dial-extension chart)
               key: PGVECTOR_USER
+        # Optional: not needed when PGVECTOR_USE_MSI is "true"
         - name: "PGVECTOR_PASSWORD"
           valueFrom:
             secretKeyRef:
               name: '{{ template "dialExtension.names.fullname" . }}'  # admin-backend Secret (dial-extension chart)
               key: PGVECTOR_PASSWORD
+              optional: true
+        # Optional: if missing, only the export-file cleanup is skipped
+        - name: "DIAL_API_KEY"
+          valueFrom:
+            secretKeyRef:
+              name: '{{ template "dialExtension.names.fullname" . }}'  # admin-backend Secret (dial-extension chart)
+              key: DIAL_API_KEY
+              optional: true
 
   ### Container Port Configuration ###
   # ref: https://kubernetes.io/docs/concepts/services-networking/service/
