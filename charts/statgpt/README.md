@@ -1,8 +1,12 @@
 # statgpt
 
-![Version: 1.18.0](https://img.shields.io/badge/Version-1.18.0-informational?style=flat-square) ![AppVersion: 1.0.0](https://img.shields.io/badge/AppVersion-1.0.0-informational?style=flat-square)
+![Version: 1.19.0](https://img.shields.io/badge/Version-1.19.0-informational?style=flat-square) ![AppVersion: 1.0.0](https://img.shields.io/badge/AppVersion-1.0.0-informational?style=flat-square)
 
 Umbrella chart for StatGPT solution
+
+## PostgreSQL
+
+**Warning:** The bundled database (`pgvector`) will be removed in a future release. Please migrate to a managed PostgreSQL service or CloudNativePG instead, see [docs/postgresql.md](docs/postgresql.md).
 
 ## Prerequisites
 
@@ -98,13 +102,13 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| _admin_frontend_version | string | `"0.6.0"` | Admin Frontend version is used for the admin-frontend image tag |
-| _backend_version | string | `"0.19.0"` | Backend version is used for both chat-backend and admin-backend image tags (must be the same for both) |
+| _admin_frontend_version | string | `"0.6.1"` | Admin Frontend version is used for the admin-frontend image tag |
+| _backend_version | string | `"0.21.0"` | Backend version is used for both chat-backend and admin-backend image tags (must be the same for both) |
 | _elasticsearch_version | string | `"8.14.3-debian-12-r0"` | Elasticsearch version is used for the elasticsearch image tag |
 | _generic_rag_version | string | `"0.3.3"` | Generic RAG version is used for the generic-rag image tag |
-| _mcp_app_frontend_version | string | `"0.2.3"` | MCP App Frontend version is used for the mcp-app-frontend image tag |
+| _mcp_app_frontend_version | string | `"0.2.5"` | MCP App Frontend version is used for the mcp-app-frontend image tag |
 | _pgvector_version | string | `"v0.8.1"` | PGVector extension version |
-| _portal-frontend_version | string | `"0.6.7"` | Portal Frontend version is used for the portal-frontend image tag |
+| _portal-frontend_version | string | `"0.6.8"` | Portal Frontend version is used for the portal-frontend image tag |
 | _postgresql_version | string | `"16.3.0-debian-12-r14"` | PostgreSQL version is used for the postgresql image tag |
 | _sdmx_proxy_version | string | `"0.7.0"` | SDMX Proxy version is used for both sdmx-proxy and sdmx-proxy-config-server image tags (must be the same for both) |
 | admin-backend.autoUpdateCronJob.backoffLimit | int | `2` | Number of retries before considering a Job as failed |
@@ -147,7 +151,7 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | admin-backend.image.pullPolicy | string | `"Always"` | Image pull policy |
 | admin-backend.image.registry | string | `"docker.io"` | Docker registry URL |
 | admin-backend.image.repository | string | `"epam/statgpt-admin-backend"` | Image repository name |
-| admin-backend.image.tag | string | `"0.19.0"` | Image tag or version |
+| admin-backend.image.tag | string | `"0.21.0"` | Image tag or version |
 | admin-backend.ingress | object | `{"annotations":{"nginx.ingress.kubernetes.io/proxy-connect-timeout":"600","nginx.ingress.kubernetes.io/proxy-read-timeout":"600","nginx.ingress.kubernetes.io/proxy-send-timeout":"600"},"enabled":false,"ingressClassName":"nginx","path":"/admin/api"}` | Example for data related variables DATA_PORTAL_API_KEY: "example" ## Ingress Configuration ### ref: https://kubernetes.io/docs/concepts/services-networking/ingress/ |
 | admin-backend.ingress.annotations | object | `{"nginx.ingress.kubernetes.io/proxy-connect-timeout":"600","nginx.ingress.kubernetes.io/proxy-read-timeout":"600","nginx.ingress.kubernetes.io/proxy-send-timeout":"600"}` | NGINX annotations for proxy configuration |
 | admin-backend.ingress.enabled | bool | `false` | Enable Ingress resource |
@@ -155,6 +159,10 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | admin-backend.ingress.path | string | `"/admin/api"` | Path for the Ingress resource |
 | admin-backend.initContainers[0].env[0].name | string | `"ADMIN_MODE"` |  |
 | admin-backend.initContainers[0].env[0].value | string | `"INIT"` |  |
+| admin-backend.initContainers[0].env[10].name | string | `"DIAL_API_KEY"` |  |
+| admin-backend.initContainers[0].env[10].valueFrom.secretKeyRef.key | string | `"DIAL_API_KEY"` |  |
+| admin-backend.initContainers[0].env[10].valueFrom.secretKeyRef.name | string | `"{{ template \"dialExtension.names.fullname\" . }}"` |  |
+| admin-backend.initContainers[0].env[10].valueFrom.secretKeyRef.optional | bool | `true` |  |
 | admin-backend.initContainers[0].env[1].name | string | `"PGVECTOR_HOST"` |  |
 | admin-backend.initContainers[0].env[1].value | string | `"{{ .Values.env.PGVECTOR_HOST}}"` |  |
 | admin-backend.initContainers[0].env[2].name | string | `"PGVECTOR_PORT"` |  |
@@ -167,12 +175,15 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | admin-backend.initContainers[0].env[5].value | string | `"{{ .Values.env.PGVECTOR_MSI_SCOPE }}"` |  |
 | admin-backend.initContainers[0].env[6].name | string | `"PGVECTOR_MSI_TOKEN_REFRESH_TIMEOUT"` |  |
 | admin-backend.initContainers[0].env[6].value | string | `"{{ .Values.env.PGVECTOR_MSI_TOKEN_REFRESH_TIMEOUT }}"` |  |
-| admin-backend.initContainers[0].env[7].name | string | `"PGVECTOR_USER"` |  |
-| admin-backend.initContainers[0].env[7].valueFrom.secretKeyRef.key | string | `"PGVECTOR_USER"` |  |
-| admin-backend.initContainers[0].env[7].valueFrom.secretKeyRef.name | string | `"{{ template \"dialExtension.names.fullname\" . }}"` |  |
-| admin-backend.initContainers[0].env[8].name | string | `"PGVECTOR_PASSWORD"` |  |
-| admin-backend.initContainers[0].env[8].valueFrom.secretKeyRef.key | string | `"PGVECTOR_PASSWORD"` |  |
+| admin-backend.initContainers[0].env[7].name | string | `"DIAL_URL"` |  |
+| admin-backend.initContainers[0].env[7].value | string | `"{{ .Values.env.DIAL_URL }}"` |  |
+| admin-backend.initContainers[0].env[8].name | string | `"PGVECTOR_USER"` |  |
+| admin-backend.initContainers[0].env[8].valueFrom.secretKeyRef.key | string | `"PGVECTOR_USER"` |  |
 | admin-backend.initContainers[0].env[8].valueFrom.secretKeyRef.name | string | `"{{ template \"dialExtension.names.fullname\" . }}"` |  |
+| admin-backend.initContainers[0].env[9].name | string | `"PGVECTOR_PASSWORD"` |  |
+| admin-backend.initContainers[0].env[9].valueFrom.secretKeyRef.key | string | `"PGVECTOR_PASSWORD"` |  |
+| admin-backend.initContainers[0].env[9].valueFrom.secretKeyRef.name | string | `"{{ template \"dialExtension.names.fullname\" . }}"` |  |
+| admin-backend.initContainers[0].env[9].valueFrom.secretKeyRef.optional | bool | `true` |  |
 | admin-backend.initContainers[0].image | string | `"{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"` |  |
 | admin-backend.initContainers[0].imagePullPolicy | string | `"{{ .Values.image.pullPolicy }}"` |  |
 | admin-backend.initContainers[0].name | string | `"alembic"` |  |
@@ -200,7 +211,7 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | admin-frontend.image.pullPolicy | string | `"Always"` | Image pull policy |
 | admin-frontend.image.registry | string | `"docker.io"` | Docker registry URL |
 | admin-frontend.image.repository | string | `"epam/statgpt-admin-frontend"` | Image repository name |
-| admin-frontend.image.tag | string | `"0.6.0"` | Image tag or version |
+| admin-frontend.image.tag | string | `"0.6.1"` | Image tag or version |
 | admin-frontend.ingress.annotations | object | `{"nginx.ingress.kubernetes.io/proxy-connect-timeout":"600","nginx.ingress.kubernetes.io/proxy-read-timeout":"600","nginx.ingress.kubernetes.io/proxy-send-timeout":"600"}` | NGINX annotations for proxy configuration |
 | admin-frontend.ingress.enabled | bool | `false` | Enable Ingress resource |
 | admin-frontend.ingress.ingressClassName | string | `"nginx"` | Specify the Ingress class name |
@@ -241,7 +252,7 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | chat-backend.image.pullPolicy | string | `"Always"` | Image pull policy |
 | chat-backend.image.registry | string | `"docker.io"` | Docker registry URL |
 | chat-backend.image.repository | string | `"epam/statgpt-chat-backend"` | Image repository name |
-| chat-backend.image.tag | string | `"0.19.0"` | Image tag or version |
+| chat-backend.image.tag | string | `"0.21.0"` | Image tag or version |
 | chat-backend.livenessProbe.enabled | bool | `true` | Enable livenessProbe |
 | chat-backend.livenessProbe.initialDelaySeconds | int | `180` | Initial delay in seconds before liveness probe starts (increased to prevent premature pod restarts during PostgreSQL initialization) |
 | chat-backend.metrics.enabled | bool | `false` | Enable metrics collection |
@@ -313,7 +324,7 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | mcp-app-frontend.image.pullPolicy | string | `"Always"` | Image pull policy |
 | mcp-app-frontend.image.registry | string | `"docker.io"` | Docker registry URL |
 | mcp-app-frontend.image.repository | string | `"epam/statgpt-mcp-app-frontend"` | Image repository name |
-| mcp-app-frontend.image.tag | string | `"0.2.3"` | Image tag or version |
+| mcp-app-frontend.image.tag | string | `"0.2.5"` | Image tag or version |
 | mcp-app-frontend.ingress.annotations | object | `{"nginx.ingress.kubernetes.io/proxy-connect-timeout":"600","nginx.ingress.kubernetes.io/proxy-read-timeout":"600","nginx.ingress.kubernetes.io/proxy-send-timeout":"600"}` | NGINX annotations for proxy configuration |
 | mcp-app-frontend.ingress.enabled | bool | `false` | Enable Ingress resource |
 | mcp-app-frontend.ingress.ingressClassName | string | `"nginx"` | Specify the Ingress class name |
@@ -363,7 +374,7 @@ helm install my-release . --namespace my-namespace --values values.yaml --set ad
 | portal-frontend.image.pullPolicy | string | `"Always"` | Image pull policy |
 | portal-frontend.image.registry | string | `"docker.io"` | Docker registry URL |
 | portal-frontend.image.repository | string | `"epam/statgpt-global-trusted-data-commons"` | Image repository name |
-| portal-frontend.image.tag | string | `"0.6.7"` | Image tag or version |
+| portal-frontend.image.tag | string | `"0.6.8"` | Image tag or version |
 | portal-frontend.ingress.annotations | object | `{"nginx.ingress.kubernetes.io/proxy-connect-timeout":"600","nginx.ingress.kubernetes.io/proxy-read-timeout":"600","nginx.ingress.kubernetes.io/proxy-send-timeout":"600"}` | NGINX annotations for proxy configuration |
 | portal-frontend.ingress.enabled | bool | `false` | Enable Ingress resource |
 | portal-frontend.ingress.ingressClassName | string | `"nginx"` | Specify the Ingress class name |
