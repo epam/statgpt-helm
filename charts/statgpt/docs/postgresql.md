@@ -4,7 +4,7 @@ StatGPT stores embeddings in PostgreSQL. The database must provide the [`vector`
 
 The chart can still deploy that database itself. Set `pgvector.enabled: true` and the chart installs a Bitnami PostgreSQL subchart, creates the `vector` extension in the application database, and, when `generic-rag` is enabled, creates a second database for it. The default name of that second database is `statgpt_generic_rag`.
 
-That bundled database will be removed in a future release. StatGPT will then require PostgreSQL as an external dependency. New production installs should use an external server now. The bundled subchart remains supported until the release that removes it.
+That bundled database will be removed in a future release. StatGPT will then require PostgreSQL as an external dependency. New production installs should use an external server now. The bundled subchart remains supported until the release that removes it. The bundled Elasticsearch is deprecated in the same way, see [elasticsearch.md](elasticsearch.md).
 
 Two options are recommended: a managed PostgreSQL service, or [CloudNativePG](https://cloudnative-pg.io/) running in the same cluster.
 
